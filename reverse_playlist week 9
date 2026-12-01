@@ -1,0 +1,21 @@
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+
+    def reverse_playlist(self):
+        prev = None
+        curr = self.head
+
+        while curr is not None:
+            nxt = curr.next     # sonraki düğümü sakla
+            curr.next = prev    # yönü ters çevir
+            prev = curr         # prev'i ilerlet
+            curr = nxt          # curr'u ilerlet
+
+        self.head = prev

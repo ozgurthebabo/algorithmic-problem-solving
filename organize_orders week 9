@@ -1,0 +1,11 @@
+def organize_orders(prices):
+    active = []
+    canceled = []
+
+    for price in prices:
+        if price != 0:
+            active.append(price)
+        else:
+            canceled.append(price)
+
+    return active + canceled

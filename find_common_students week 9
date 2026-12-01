@@ -1,0 +1,9 @@
+def find_common_students(web_list, mobile_list):
+    common = []
+
+    for student in web_list:
+        if student in mobile_list:
+            if student not in common:
+                common.append(student)
+
+    return common

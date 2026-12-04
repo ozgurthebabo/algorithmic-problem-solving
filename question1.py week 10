@@ -1,0 +1,90 @@
+# Think about it:
+# 1. What is the Big-O of undo and redo?
+#    Time complexity is O(1) for stack push/pop operations (or O(k) if counting string copying of length k).
+#    Space complexity is O(m * k) to store m history states of average length k.
+# 2. Real editors limit undo history to, say, 100 steps. Is that a bounded or an unbounded stack? How would you change your code?
+#    It is a bounded stack (capacity = 100). If undo_stack.size() == 100 before pushing a new state,
+#    we would remove the oldest item from the bottom of the undo stack before calling push().
+
+
+class Stack:
+    def __init__(self):
+        self.items = []
+
+    def push(self, item):
+        self.items.append(item)
+
+    def pop(self):
+        return None if self.is_empty() else self.items.pop()
+
+    def peek(self):
+        return None if self.is_empty() else self.items[-1]
+
+    def size(self):
+        return len(self.items)
+
+    def is_empty(self):
+        return len(self.items) == 0
+
+
+class TextEditor:
+    def __init__(self):
+        self.text = ""
+        self.undo_stack = Stack()
+        self.redo_stack = Stack()
+
+    def type(self, text):
+        self.undo_stack.push(self.text)   # Mevcut durumu kaydet
+        self.redo_stack = Stack()         # Yeni işlem yapılınca redo sıfırlanır
+        self.text += text
+
+    def delete(self, n):
+        self.undo_stack.push(self.text)   # Mevcut durumu kaydet
+        self.redo_stack = Stack()         # Yeni işlem yapılınca redo sıfırlanır
+        self.text = "" if n >= len(self.text) else self.text[:-n]
+
+    def undo(self):
+        if self.undo_stack.is_empty():
+            print("Nothing to undo")
+            return
+        self.redo_stack.push(self.text)   # Şimdiki metni redo'ya at
+        self.text = self.undo_stack.pop() # Önceki duruma dön
+
+    def redo(self):
+        if self.redo_stack.is_empty():
+            print("Nothing to redo")
+            return
+        self.undo_stack.push(self.text)   # Şimdiki metni undo'ya at
+        self.text = self.redo_stack.pop() # İleri duruma dön
+
+    def get_text(self):
+        return self.text
+
+
+# --- Example Run & Extra Tests ---
+if __name__ == "__main__":
+    e = TextEditor()
+    e.type("Hello")
+    print(e.get_text())         # Hello
+    e.type(" World")
+    print(e.get_text())         # Hello World
+    e.delete(6)
+    print(e.get_text())         # Hello
+    e.undo()
+    print(e.get_text())         # Hello World
+    e.undo()
+    print(e.get_text())         # Hello
+    e.redo()
+    print(e.get_text())         # Hello World
+    e.type("!")
+    print(e.get_text())         # Hello World!
+    e.redo()                    # Nothing to redo
+    print(e.get_text())         # Hello World!
+
+    # Extra edge-case tests
+    e.delete(100)               # n > length -> empties text
+    print(repr(e.get_text()))   # ''
+    e.undo()                    # Restores 'Hello World!'
+    e.undo()
+    e.undo()
+    e.undo()                    # Nothing to undo
